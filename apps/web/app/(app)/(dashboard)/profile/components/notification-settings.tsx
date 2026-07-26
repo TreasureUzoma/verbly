@@ -10,6 +10,7 @@ import {
   unsubscribeNotificationAction,
   sendTestNotificationAction,
 } from "../actions"
+import { Button } from "@workspace/ui/components/button"
 
 export function NotificationSettings() {
   const [isSupported, setIsSupported] = useState(false)
@@ -176,28 +177,22 @@ export function NotificationSettings() {
 
       <div className="flex gap-2">
         {!isSubscribed ? (
-          <button
+          <Button
             onClick={handleEnableNotifications}
             disabled={isLoading || permission === "denied"}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            variant="outline"
           >
             {isLoading ? "Enabling..." : "Enable Notifications"}
-          </button>
+          </Button>
         ) : (
           <>
-            <button
+            <Button
               onClick={handleDisableNotifications}
               disabled={isLoading}
-              className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
+              variant={"outline"}
             >
               {isLoading ? "Disabling..." : "Disable"}
-            </button>
-            <button
-              onClick={handleTestNotification}
-              className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
-            >
-              Test
-            </button>
+            </Button>
           </>
         )}
       </div>

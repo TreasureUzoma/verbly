@@ -83,7 +83,7 @@ notificationsRoute.post("/test", async (c) => {
     const results = await NotificationsService.sendNotification(user.id, {
       title: "Test Notification",
       body: "This is a test notification from Verbly!",
-      icon: "/icon-192.png",
+      icon: "/assets/logo.png",
       data: { url: "/home" },
     })
     return c.json({ success: true, data: results })
