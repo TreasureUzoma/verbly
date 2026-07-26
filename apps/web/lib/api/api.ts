@@ -66,12 +66,15 @@ const getApiRequest = async (
       cookieStore.delete("verblyAccessToken")
     } else {
       // Set the new access token with proper expiration
+      const isProduction = process.env.NODE_ENV === "production"
       cookieStore.set("verblyAccessToken", incomingAccess, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: isProduction,
         path: "/",
         sameSite: "lax",
         maxAge: ACCESS_TOKEN_MAX_AGE,
+        // Ensure cookie works in PWA/standalone mode
+        ...(isProduction && { domain: undefined }),
       })
     }
   }
@@ -83,12 +86,15 @@ const getApiRequest = async (
       cookieStore.delete("verblyRefreshToken")
     } else {
       // Set the new refresh token with proper expiration
+      const isProduction = process.env.NODE_ENV === "production"
       cookieStore.set("verblyRefreshToken", incomingRefresh, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: isProduction,
         path: "/",
         sameSite: "lax",
         maxAge: REFRESH_TOKEN_MAX_AGE,
+        // Ensure cookie works in PWA/standalone mode
+        ...(isProduction && { domain: undefined }),
       })
     }
   }
