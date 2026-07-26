@@ -60,15 +60,16 @@ export const Hero = () => {
         </div>
 
         {/* Right Side (Image) */}
-        <div className="relative mx-auto w-full max-w-lg transition-all delay-500 duration-1000 lg:max-w-none">
+        <div className="relative mx-auto w-full max-w-[290px] transition-all delay-500 duration-1000">
           <div className="rotate-0 rounded-2xl border border-neutral-200/50 bg-white/40 p-2 shadow-2xl backdrop-blur-md transition-transform hover:rotate-0 sm:p-4 lg:-rotate-2 dark:border-neutral-800/50 dark:bg-neutral-950/40">
             <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
               <Image
                 src="/assets/screenshots/home.png"
                 alt="Verbly App Interface"
                 className="h-auto w-full object-cover"
-                width={100}
-                height={100}
+                width={800}
+                height={1600}
+                priority
               />
             </div>
           </div>

@@ -7,7 +7,7 @@ export default function WebLayout({
   children: React.ReactNode
 }>) {
   return (
-    <div className="framernoise-bg flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col">
       <Nav />
       <main className="flex-grow">{children}</main>
       <Footer />
