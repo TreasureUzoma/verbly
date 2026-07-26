@@ -1,4 +1,5 @@
 import React from "react"
+import Image from "next/image"
 
 export const Features = () => {
   return (
@@ -25,20 +26,16 @@ export const Features = () => {
                 Learn a new, carefully curated word every single day. Understand its nuances, practice pronunciation, and see it used in real-world contexts. Maintain your learning streak and watch your vocabulary grow.
               </p>
             </div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl dark:border-neutral-800 dark:bg-neutral-950 flex items-center justify-center p-8">
-              {/* Placeholder for Word of the Day UI */}
-              <div className="w-full max-w-sm rounded-xl border border-neutral-200 bg-neutral-50 p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-                <div className="mb-4 text-xs font-semibold text-neutral-500 tracking-widest uppercase">Word of the Day</div>
-                <div className="text-4xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">Ephemeral</div>
-                <div className="text-sm text-neutral-500 italic mb-6">/əˈfem(ə)rəl/ • Adjective</div>
-                <div className="space-y-2 text-sm text-neutral-700 dark:text-neutral-300">
-                  <p>Lasting for a very short time.</p>
-                  <p className="italic opacity-70">"fashions are ephemeral"</p>
-                </div>
-                <div className="mt-8">
-                  <div className="h-10 w-full rounded-md bg-blue-600 flex items-center justify-center text-white font-medium shadow-sm transition hover:bg-blue-700">
-                    Mark as Learned
-                  </div>
+            <div className="relative mx-auto w-full max-w-[290px] transition-all duration-1000">
+              <div className="rotate-0 rounded-2xl border border-neutral-200/50 bg-white/40 p-2 shadow-2xl backdrop-blur-md transition-transform hover:rotate-0 sm:p-4 lg:rotate-2 dark:border-neutral-800/50 dark:bg-neutral-950/40">
+                <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
+                  <Image
+                    src="/assets/screenshots/word-of-day-cropped.png"
+                    alt="Word of the Day interface"
+                    className="h-auto w-full object-cover"
+                    width={800}
+                    height={1600}
+                  />
                 </div>
               </div>
             </div>
@@ -46,26 +43,16 @@ export const Features = () => {
 
           {/* Feature 2 */}
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div className="order-2 lg:order-1 relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl dark:border-neutral-800 dark:bg-neutral-950 flex items-center justify-center p-8">
-              {/* Placeholder for AI Coach UI */}
-              <div className="w-full max-w-sm h-[80%] rounded-xl border border-neutral-200 bg-neutral-50 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 flex flex-col overflow-hidden">
-                <div className="border-b border-neutral-200 dark:border-neutral-800 p-4 font-semibold text-center bg-white dark:bg-neutral-950">
-                  Verbly AI Coach
-                </div>
-                <div className="flex-1 p-4 space-y-4 overflow-y-auto flex flex-col">
-                  <div className="self-end bg-blue-600 text-white rounded-2xl rounded-tr-sm px-4 py-2 max-w-[85%] text-sm">
-                    I goes to the store yesterday. Is this correct?
-                  </div>
-                  <div className="self-start bg-neutral-200 dark:bg-neutral-800 rounded-2xl rounded-tl-sm px-4 py-2 max-w-[85%] text-sm text-neutral-800 dark:text-neutral-200">
-                    Almost! Since "yesterday" is in the past, we need to use the past tense of "go", which is "went".
-                    <br /><br />
-                    Correct sentence: "I went to the store yesterday."
-                  </div>
-                </div>
-                <div className="p-3 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
-                  <div className="h-10 rounded-full bg-neutral-100 dark:bg-neutral-800 w-full flex items-center px-4 text-xs text-neutral-400">
-                    Ask something...
-                  </div>
+            <div className="order-2 lg:order-1 relative mx-auto w-full max-w-[290px] transition-all duration-1000">
+              <div className="rotate-0 rounded-2xl border border-neutral-200/50 bg-white/40 p-2 shadow-2xl backdrop-blur-md transition-transform hover:rotate-0 sm:p-4 lg:-rotate-2 dark:border-neutral-800/50 dark:bg-neutral-950/40">
+                <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
+                  <Image
+                    src="/assets/screenshots/coach.png"
+                    alt="AI language coach chat interface"
+                    className="h-auto w-full object-cover"
+                    width={800}
+                    height={1600}
+                  />
                 </div>
               </div>
             </div>
@@ -91,26 +78,16 @@ export const Features = () => {
                 Track your learning journey with detailed statistics. See how many words you've learned, monitor your active streak, and review saved words anytime to reinforce your memory.
               </p>
             </div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl dark:border-neutral-800 dark:bg-neutral-950 flex items-center justify-center p-8">
-              {/* Placeholder for Stats UI */}
-              <div className="w-full h-[80%] max-w-sm rounded-xl p-6 flex flex-col gap-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 flex flex-col items-center justify-center">
-                    <div className="text-3xl font-bold text-neutral-900 dark:text-neutral-100">142</div>
-                    <div className="text-xs text-neutral-500 uppercase tracking-wider mt-1">Learned</div>
-                  </div>
-                  <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 flex flex-col items-center justify-center">
-                    <div className="text-3xl font-bold text-orange-500">12🔥</div>
-                    <div className="text-xs text-neutral-500 uppercase tracking-wider mt-1">Day Streak</div>
-                  </div>
-                </div>
-                <div className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-                   <div className="text-sm font-medium mb-4">Activity this month</div>
-                   <div className="grid grid-cols-7 gap-2">
-                     {Array.from({length: 28}).map((_, i) => (
-                       <div key={i} className={`aspect-square rounded-sm ${i % 3 === 0 ? 'bg-green-500' : 'bg-neutral-200 dark:bg-neutral-800'}`}></div>
-                     ))}
-                   </div>
+            <div className="relative mx-auto w-full max-w-[290px] transition-all duration-1000">
+              <div className="rotate-0 rounded-2xl border border-neutral-200/50 bg-white/40 p-2 shadow-2xl backdrop-blur-md transition-transform hover:rotate-0 sm:p-4 lg:rotate-2 dark:border-neutral-800/50 dark:bg-neutral-950/40">
+                <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
+                  <Image
+                    src="/assets/screenshots/streak-calendar-cropped.png"
+                    alt="Streak calendar tracking interface"
+                    className="h-auto w-full object-cover"
+                    width={800}
+                    height={800}
+                  />
                 </div>
               </div>
             </div>
