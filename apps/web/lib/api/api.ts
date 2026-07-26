@@ -12,6 +12,11 @@ type NextFetchOptions = RequestInit & {
   revalidate?: number | false
 }
 
+// 15 minutes in seconds for access token
+const ACCESS_TOKEN_MAX_AGE = 15 * 60
+// 7 days in seconds for refresh token
+const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60
+
 const getApiRequest = async (
   endpoint: string,
   options: NextFetchOptions = {}
@@ -49,24 +54,38 @@ const getApiRequest = async (
   const incomingAccess = response.headers.get("x-access-token")
   const incomingRefresh = response.headers.get("x-refresh-token")
 
-  // Always set cookies if they exist in response headers, even if empty
-  // This ensures cookies are properly invalidated when needed
+  // Update access token if present in response
   if (incomingAccess !== null) {
-    cookieStore.set("verblyAccessToken", incomingAccess, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      sameSite: "lax",
-    })
+    if (incomingAccess === "") {
+      // Empty token means logout - delete the cookie
+      cookieStore.delete("verblyAccessToken")
+    } else {
+      // Set the new access token with proper expiration
+      cookieStore.set("verblyAccessToken", incomingAccess, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        sameSite: "lax",
+        maxAge: ACCESS_TOKEN_MAX_AGE,
+      })
+    }
   }
 
+  // Update refresh token if present in response
   if (incomingRefresh !== null) {
-    cookieStore.set("verblyRefreshToken", incomingRefresh, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      sameSite: "lax",
-    })
+    if (incomingRefresh === "") {
+      // Empty token means logout - delete the cookie
+      cookieStore.delete("verblyRefreshToken")
+    } else {
+      // Set the new refresh token with proper expiration
+      cookieStore.set("verblyRefreshToken", incomingRefresh, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        sameSite: "lax",
+        maxAge: REFRESH_TOKEN_MAX_AGE,
+      })
+    }
   }
 
   return response

@@ -24,7 +24,9 @@ type AuthEnv = {
 export const withAuth: MiddlewareHandler<AuthEnv> = async (c, next) => {
   try {
     const accessToken = c.req.header("x-access-token")
+    const refreshToken = c.req.header("x-refresh-token")
 
+    // Try to verify access token first
     if (accessToken) {
       try {
         const decoded = (await verify(
@@ -37,17 +39,24 @@ export const withAuth: MiddlewareHandler<AuthEnv> = async (c, next) => {
           name?: string | null
         }
 
+        // Access token is valid, set user and continue
         c.set("user", decoded)
         return await next()
-      } catch {}
+      } catch (error) {
+        // Access token is invalid or expired, try refresh token
+        console.log("Access token invalid or expired, attempting refresh")
+      }
     }
 
-    const refreshToken = c.req.header("x-refresh-token")
-
+    // If no refresh token, unauthorized
     if (!refreshToken) {
-      return c.json({ message: "Unauthorized", success: false }, 401)
+      return c.json(
+        { message: "Unauthorized - No tokens provided", success: false },
+        401
+      )
     }
 
+    // Verify refresh token
     let decodedRefresh: { id: string }
     try {
       decodedRefresh = (await verify(
@@ -58,10 +67,14 @@ export const withAuth: MiddlewareHandler<AuthEnv> = async (c, next) => {
         id: string
       }
     } catch (error) {
-      console.log(error)
-      return c.json({ message: "Unauthorized", success: false }, 401)
+      console.log("Refresh token verification failed:", error)
+      return c.json(
+        { message: "Unauthorized - Invalid refresh token", success: false },
+        401
+      )
     }
 
+    // Fetch user from database
     const [user] = await db
       .select()
       .from(users)
@@ -69,24 +82,34 @@ export const withAuth: MiddlewareHandler<AuthEnv> = async (c, next) => {
       .limit(1)
 
     if (!user) {
-      return c.json({ message: "Unauthorized", success: false }, 401)
+      return c.json(
+        { message: "Unauthorized - User not found", success: false },
+        401
+      )
     }
 
+    // Generate new tokens
     const { accessToken: newAccess, refreshToken: newRefresh } =
       await generateTokens(user.id, user.email, user.name)
 
+    // Set new tokens in response headers
     c.header("x-access-token", newAccess)
     c.header("x-refresh-token", newRefresh)
 
+    // Set user in context
     c.set("user", {
       id: user.id,
       email: user.email,
       name: user.name,
     })
 
+    console.log("Token refresh successful for user:", user.id)
     return await next()
   } catch (err) {
     console.error("Auth middleware error:", err)
-    return c.json({ message: "Unauthorized (middleware)", success: false }, 401)
+    return c.json(
+      { message: "Unauthorized (middleware error)", success: false },
+      401
+    )
   }
 }
