@@ -11,25 +11,37 @@ import { ProfileData } from "@/types/profile"
 import { LearnedWord } from "@/types/word"
 import { SessionData } from "@/types/auth"
 
+// Enable dynamic rendering but with aggressive caching
+export const dynamic = "force-dynamic"
+export const revalidate = 0
+
 export default async function ProfilePage() {
   let user: SessionData
   try {
-    user = await api.get<SessionData>("/session")
+    user = await api.get<SessionData>("/session", { cache: "no-store" })
   } catch {
     redirect("/auth")
   }
 
   const [profile, learnedWordsResponse] = await Promise.all([
-    api.get<ProfileData>("/profile", { tags: ["profile"] }).catch(() => ({
-      streak: { currentStreak: 0, longestStreak: 0 },
-      learning: {
-        completedDaysCount: 0,
-        savedWordsCount: 0,
-        learnedWordsCount: 0,
-      },
-    })),
     api
-      .get<LearnedWord[]>("/words/learned", { tags: ["learned-words"] })
+      .get<ProfileData>("/profile", {
+        tags: ["profile"],
+        revalidate: 60, // Cache for 1 minute
+      })
+      .catch(() => ({
+        streak: { currentStreak: 0, longestStreak: 0 },
+        learning: {
+          completedDaysCount: 0,
+          savedWordsCount: 0,
+          learnedWordsCount: 0,
+        },
+      })),
+    api
+      .get<LearnedWord[]>("/words/learned", {
+        tags: ["learned-words"],
+        revalidate: 60, // Cache for 1 minute
+      })
       .catch(() => []),
   ])
 

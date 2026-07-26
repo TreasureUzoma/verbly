@@ -12,13 +12,23 @@ interface SavedWord {
   examples: string[]
 }
 
+// Enable dynamic rendering with caching
+export const dynamic = "force-dynamic"
+export const revalidate = 0
+
 export default async function SavedPage() {
   const [savedWords, learnedWords] = await Promise.all([
     api
-      .get<SavedWord[]>("/words/saved", { tags: ["saved-words"] })
+      .get<SavedWord[]>("/words/saved", {
+        tags: ["saved-words"],
+        revalidate: 60, // Cache for 1 minute
+      })
       .catch(() => []),
     api
-      .get<LearnedWord[]>("/words/learned", { tags: ["learned-words"] })
+      .get<LearnedWord[]>("/words/learned", {
+        tags: ["learned-words"],
+        revalidate: 60, // Cache for 1 minute
+      })
       .catch(() => []),
   ])
 

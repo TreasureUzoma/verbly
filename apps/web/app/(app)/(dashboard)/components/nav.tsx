@@ -45,6 +45,7 @@ export function DashboardNav() {
             <Link
               key={item.href}
               href={item.href}
+              prefetch={true}
               className={`flex h-full flex-1 flex-col items-center justify-center gap-1 transition-colors ${
                 isActive
                   ? "text-foreground"

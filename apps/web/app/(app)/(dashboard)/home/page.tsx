@@ -11,10 +11,14 @@ import { ProfileData } from "@/types/profile"
 import { LearnedWord, SavedWord, Word } from "@/types/word"
 import { SessionData } from "@/types/auth"
 
+// Enable dynamic rendering but with aggressive caching
+export const dynamic = "force-dynamic"
+export const revalidate = 0 // Revalidate on every request for up-to-date data
+
 export default async function HomePage() {
   let user: SessionData
   try {
-    user = await api.get<SessionData>("/session")
+    user = await api.get<SessionData>("/session", { cache: "no-store" })
   } catch {
     redirect("/auth")
   }
@@ -22,7 +26,10 @@ export default async function HomePage() {
   const [todayWord, savedWordsResponse, learnedWordsResponse, profile] =
     await Promise.all([
       api
-        .get<Word | null>("/words/today", { tags: ["today-word"] })
+        .get<Word | null>("/words/today", {
+          tags: ["today-word"],
+          revalidate: 300, // Cache for 5 minutes
+        })
         .catch((error) => {
           if (
             error.message.includes("404") ||
@@ -32,14 +39,25 @@ export default async function HomePage() {
           throw error
         }),
       api
-        .get<SavedWord[]>("/words/saved", { tags: ["saved-words"] })
+        .get<SavedWord[]>("/words/saved", {
+          tags: ["saved-words"],
+          revalidate: 60, // Cache for 1 minute
+        })
         .catch(() => []),
       api
-        .get<LearnedWord[]>("/words/learned", { tags: ["learned-words"] })
+        .get<LearnedWord[]>("/words/learned", {
+          tags: ["learned-words"],
+          revalidate: 60, // Cache for 1 minute
+        })
         .catch(() => []),
-      api.get<ProfileData>("/profile", { tags: ["profile"] }).catch(() => ({
-        streak: { currentStreak: 0, longestStreak: 0, completedToday: false },
-      })),
+      api
+        .get<ProfileData>("/profile", {
+          tags: ["profile"],
+          revalidate: 60, // Cache for 1 minute
+        })
+        .catch(() => ({
+          streak: { currentStreak: 0, longestStreak: 0, completedToday: false },
+        })),
     ])
 
   const savedWords = savedWordsResponse ?? []
