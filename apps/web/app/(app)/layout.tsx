@@ -1,4 +1,5 @@
 import { MobileOnlyOverlay } from "./components/mobile-only-overlay"
+import { PWAInstallPrompt } from "@/components/pwa-install-prompt"
 
 export default function AppLayout({
   children,
@@ -8,6 +9,7 @@ export default function AppLayout({
   return (
     <>
       <MobileOnlyOverlay />
+      <PWAInstallPrompt />
       {children}
     </>
   )

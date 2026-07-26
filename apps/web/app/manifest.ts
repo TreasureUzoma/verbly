@@ -9,12 +9,17 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/home",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: "#fff",
+    theme_color: "#ffffff",
+    orientation: "portrait",
     icons: [
       {
         src: "/assets/logo.png",
+        sizes: "any",
         type: "image/png",
+        purpose: "maskable",
       },
     ],
+    categories: ["education", "lifestyle"],
+    prefer_related_applications: false,
   }
 }
