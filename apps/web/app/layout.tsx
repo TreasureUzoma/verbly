@@ -20,6 +20,36 @@ const fontMono = Geist_Mono({
 export const metadata: Metadata = {
   title: `${meta.name} - Let's Improve your vocabulary`,
   description: meta.description,
+  keywords: [
+    "verbly",
+    "ai word generator",
+    "ai powered vocabulary",
+    "improve vocabulary",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+  },
+
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/favicon.ico",
+  },
+  openGraph: {
+    title: meta.name,
+    description: meta.description,
+    siteName: meta.name,
+    images: [
+      {
+        url: `/assets/logo.png`,
+        alt: meta.name,
+        width: 1200,
+        height: 630,
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
 }
 
 export const viewport: Viewport = {
