@@ -149,8 +149,7 @@ export class NotificationsService {
     return await this.sendNotificationToUsers(uniqueUsers, {
       title: `📚 Word of the Day: ${word}`,
       body: definition,
-      icon: "/icon-192.png",
-      badge: "/badge-72.png",
+      icon: "/assets/logo.png",
       data: {
         url: "/home",
         type: "daily-word",

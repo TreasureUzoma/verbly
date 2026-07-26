@@ -13,6 +13,7 @@ export const envSchema = z.object({
   VAPID_PUBLIC_KEY: z.string(),
   VAPID_PRIVATE_KEY: z.string(),
   VAPID_SUBJECT: z.string(),
+  CRON_AUTH_KEY: z.string(),
 })
 
 export const env = envSchema.parse(process.env)

@@ -23,7 +23,8 @@
         "VAPID_PUBLIC_KEY",
         "GROQ_API_KEY",
         "VAPID_SUBJECT",
-        "VAPID_PRIVATE_KEY"
+        "VAPID_PRIVATE_KEY",
+        "CRON_AUTH_KEY"
       ]
     },
 
@@ -56,7 +57,8 @@
         "VAPID_PUBLIC_KEY",
         "GROQ_API_KEY",
         "VAPID_SUBJECT",
-        "VAPID_PRIVATE_KEY"
+        "VAPID_PRIVATE_KEY",
+        "CRON_AUTH_KEY"
       ]
     }
   }

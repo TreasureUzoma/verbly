@@ -11,6 +11,7 @@ import { env } from "./env.js"
 import type { AuthType, AppBindings } from "./types.js"
 import type { Context } from "hono"
 import { withAuth } from "./middlewares/auth.js"
+import cronsRoute from "./routes/api/cron.js"
 
 const app = new Hono()
 
@@ -51,6 +52,8 @@ api.use(
 )
 
 api.route("/auth", authRoute)
+
+api.route("/cron", cronsRoute)
 
 // requires auth sessions
 api.use("*", withAuth)
