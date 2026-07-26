@@ -7,6 +7,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr"
 import { LogoutButton } from "./components/logout-button"
 import { NotificationSettings } from "./components/notification-settings"
+import { ActivityDots } from "./components/activity-dots"
 import { ProfileData } from "@/types/profile"
 import { LearnedWord } from "@/types/word"
 import { SessionData } from "@/types/auth"
@@ -36,6 +37,7 @@ export default async function ProfilePage() {
           savedWordsCount: 0,
           learnedWordsCount: 0,
         },
+        completions: [],
       })),
     api
       .get<LearnedWord[]>("/words/learned", {
@@ -123,6 +125,13 @@ export default async function ProfilePage() {
               </span>
             </div>
           </div>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-xs font-bold tracking-wider uppercase opacity-60">
+            Streak Activity
+          </h2>
+          <ActivityDots completions={profile?.completions} />
         </div>
 
         <div className="space-y-3">

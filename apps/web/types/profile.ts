@@ -9,4 +9,7 @@ export interface ProfileData {
     savedWordsCount: number
     learnedWordsCount: number
   }
+  completions?: {
+    date: string
+  }[]
 }

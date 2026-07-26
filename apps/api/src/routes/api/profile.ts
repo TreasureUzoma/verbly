@@ -2,6 +2,9 @@ import { Hono } from "hono"
 import { StreaksService } from "../../services/streaks.js"
 import { WordsService } from "../../services/words.js"
 import { UserService } from "../../services/user.js"
+import { db } from "../../db/index.js"
+import { userDailyCompletions } from "../../db/schema.js"
+import { eq } from "drizzle-orm"
 import type { AuthType, AppBindings } from "../../types.js"
 
 const profileRoute = new Hono<AppBindings>()
@@ -34,6 +37,12 @@ profileRoute.get("/", async (c) => {
     // Get learning statistics
     const learningStats = await WordsService.getUserLearningStats(authUser.id)
 
+    // Get user daily completions
+    const completions = await db
+      .select({ date: userDailyCompletions.date })
+      .from(userDailyCompletions)
+      .where(eq(userDailyCompletions.userId, authUser.id))
+
     return c.json({
       success: true,
       message: "Profile fetched successfully",
@@ -50,6 +59,7 @@ profileRoute.get("/", async (c) => {
           learnedWordsCount: learningStats.learnedWordsCount,
           completedDaysCount: learningStats.completedDaysCount,
         },
+        completions,
       },
     })
   } catch (error) {
