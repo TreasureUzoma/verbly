@@ -36,10 +36,10 @@ const getApiRequest = async (
   const accessToken = cookieStore.get("verblyAccessToken")?.value || ""
   const refreshToken = cookieStore.get("verblyRefreshToken")?.value || ""
 
-  // Default cache behavior for GET requests with tags
-  const shouldCache = rest.method === "GET" && tags && tags.length > 0
-  const defaultRevalidate = shouldCache ? 300 : undefined // 5 minutes default cache
-
+  // IMPORTANT: Never cache authenticated requests.
+  // Caching responses would replay stale response headers, meaning the
+  // token-refresh logic (lines below) would never fire on cache hits,
+  // causing sessions to silently expire after the access token TTL.
   const response = await fetch(url.toString(), {
     ...rest,
     headers: {
@@ -49,10 +49,10 @@ const getApiRequest = async (
       ...headers,
     },
     body: json ? JSON.stringify(json) : rest.body,
-    cache: rest.cache ?? (shouldCache ? undefined : "no-store"),
+    cache: rest.cache ?? "no-store",
     next: {
       tags: tags ?? rest.next?.tags,
-      revalidate: revalidate ?? rest.next?.revalidate ?? defaultRevalidate,
+      revalidate: revalidate ?? rest.next?.revalidate,
     },
   })
 
