@@ -151,9 +151,11 @@ export const CoachPageClient = ({
 
           <Button
             variant="ghost"
-            onClick={() =>
-              createThread().catch((error) => toast.error(error.message))
-            }
+            onClick={() => {
+              if (status !== "ready") return
+              setActiveThreadId(null)
+              setMessages([])
+            }}
             type="button"
           >
             <PlusIcon className="size-4" />
