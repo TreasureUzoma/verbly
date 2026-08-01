@@ -7,21 +7,25 @@ import { env } from "../../env.js"
 
 const authRoute = new Hono<AppBindings>()
 
-authRoute.post("/google/url", (c) => {
-  return c.json({ url: getGoogleAuthUrl() }, 200)
+authRoute.post("/google/url", async (c) => {
+  const body = await c.req.json()
+  const redirectTo = body.redirectTo as string | undefined
+  return c.json({ url: getGoogleAuthUrl(redirectTo) }, 200)
 })
 
 authRoute.get("/google/callback", (c) => {
   const code = c.req.query("code")
+  const state = c.req.query("state")
 
   if (!code) {
     return c.redirect(`${env.WEB_URL}/login?error=missing_code`, 302)
   }
 
-  return c.redirect(
-    `${env.WEB_URL}/auth/callback?code=${encodeURIComponent(code)}`,
-    302
-  )
+  const callbackUrl = state
+    ? `${env.WEB_URL}/auth/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`
+    : `${env.WEB_URL}/auth/callback?code=${encodeURIComponent(code)}`
+
+  return c.redirect(callbackUrl, 302)
 })
 
 authRoute.post("/google/callback", async (c) => {

@@ -5,6 +5,7 @@ import type { NextRequest } from "next/server"
 export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams
   const code = searchParams.get("code")
+  const state = searchParams.get("state")
 
   if (!code) {
     return redirect("/login?error=missing_code")
@@ -21,5 +22,18 @@ export async function GET(req: NextRequest) {
     )
   }
 
-  redirect("/home")
+  // Parse the state to get the redirect URL
+  let redirectTo = "/home"
+  if (state) {
+    try {
+      const stateData = JSON.parse(state)
+      if (stateData.redirectTo) {
+        redirectTo = stateData.redirectTo
+      }
+    } catch (e) {
+      console.error("Failed to parse state:", e)
+    }
+  }
+
+  redirect(redirectTo)
 }

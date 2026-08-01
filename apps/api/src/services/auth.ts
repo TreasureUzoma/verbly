@@ -12,16 +12,19 @@ const oauth2Client = new google.auth.OAuth2(
   GOOGLE_REDIRECT_URI
 )
 
-export const getGoogleAuthUrl = () => {
+export const getGoogleAuthUrl = (redirectTo?: string) => {
   const scopes = [
     "https://www.googleapis.com/auth/userinfo.email",
     "https://www.googleapis.com/auth/userinfo.profile",
   ]
 
-  return oauth2Client.generateAuthUrl({
+  const authUrl = oauth2Client.generateAuthUrl({
     access_type: "offline",
     scope: scopes.join(" "),
+    state: redirectTo ? JSON.stringify({ redirectTo }) : undefined,
   })
+
+  return authUrl
 }
 
 export const createOauthUser = async (code?: string) => {

@@ -7,14 +7,30 @@ import { login } from "./actions"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
-export default function LoginPage() {
+interface SearchParamsObject {
+  [key: string]: string | string[] | undefined
+}
+
+interface PageProps {
+  searchParams: Promise<SearchParamsObject>
+}
+
+export default async function LoginPage({ searchParams }: PageProps) {
+  const params = await searchParams
+
+  const nextValue = params.next
+
+  const nextParam = Array.isArray(nextValue)
+    ? nextValue[0] || ""
+    : (nextValue as string) || ""
+
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
 
   const handleGoogleAuth = async () => {
     setIsLoading(true)
     try {
-      const result = await login()
+      const result = await login(nextParam || undefined)
       if (result.success && result.url) {
         router.push(result.url)
       } else {
