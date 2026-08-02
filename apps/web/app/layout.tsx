@@ -75,7 +75,7 @@ export default function RootLayout({
         schibstedGrotesk.variable
       )}
     >
-      <body>
+      <body className="bg-background text-foreground">
         <Toaster />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
