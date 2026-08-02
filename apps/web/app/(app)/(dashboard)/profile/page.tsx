@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation"
 import { api } from "@/lib/api/api"
 import {
   FlameIcon,
@@ -12,17 +11,8 @@ import { ProfileData } from "@/types/profile"
 import { LearnedWord } from "@/types/word"
 import { SessionData } from "@/types/auth"
 
-// Enable dynamic rendering but with aggressive caching
-export const dynamic = "force-dynamic"
-export const revalidate = 0
-
 export default async function ProfilePage() {
-  let user: SessionData
-  try {
-    user = await api.get<SessionData>("/session", { cache: "no-store" })
-  } catch {
-    redirect("/auth")
-  }
+  const user = await api.get<SessionData>("/session", { cache: "no-store" })
 
   const [profile, learnedWordsResponse] = await Promise.all([
     api

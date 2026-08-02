@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation"
 import { api } from "@/lib/api/api"
 import {
   CheckCircleIcon,
@@ -11,17 +10,8 @@ import { ProfileData } from "@/types/profile"
 import { LearnedWord, SavedWord, Word } from "@/types/word"
 import { SessionData } from "@/types/auth"
 
-// Enable dynamic rendering but with aggressive caching
-export const dynamic = "force-dynamic"
-export const revalidate = 0 // Revalidate on every request for up-to-date data
-
 export default async function HomePage() {
-  let user: SessionData
-  try {
-    user = await api.get<SessionData>("/session", { cache: "no-store" })
-  } catch {
-    redirect("/auth")
-  }
+  const user = await api.get<SessionData>("/session", { cache: "no-store" })
 
   const [todayWord, savedWordsResponse, learnedWordsResponse, profile] =
     await Promise.all([
