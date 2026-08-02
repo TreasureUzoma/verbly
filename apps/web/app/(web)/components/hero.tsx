@@ -8,22 +8,22 @@ import Image from "next/image"
 export const Hero = () => {
   return (
     <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 pt-24 pb-20">
-      {/* Background gradients & grid */}
+      {/* Clean background */}
       <div className="absolute inset-0 -z-10 bg-white dark:bg-neutral-950">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
         <div className="absolute top-0 right-0 left-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-blue-500 opacity-20 blur-[100px]"></div>
       </div>
 
       <div className="relative z-10 mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:items-center">
-        {/* Left Side (Text) */}
+        {/* Left Side */}
         <div className="space-y-8 text-center lg:text-left">
-          <div className="inline-block transition-all duration-1000">
-            <div className="rounded-full border border-neutral-200/60 bg-neutral-100/50 px-5 py-2 text-sm font-medium text-neutral-700 shadow-sm backdrop-blur-xl dark:border-neutral-800/60 dark:bg-neutral-900/50 dark:text-neutral-300">
+          <div className="inline-block">
+            <div className="rounded-full border border-neutral-200/60 bg-neutral-100/50 px-4 py-2 text-sm font-medium text-neutral-700 backdrop-blur-xl dark:border-neutral-800/60 dark:bg-neutral-900/50 dark:text-neutral-300">
               Proudly Open Source ⚡
             </div>
           </div>
 
-          <div className="space-y-6 transition-all delay-150 duration-1000">
+          <div className="space-y-6">
             <h1 className="text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
               One word a day. <br className="hidden sm:block" />
               <span className="bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent">
@@ -36,12 +36,12 @@ export const Hero = () => {
             </p>
           </div>
 
-          <div className="flex flex-col justify-center gap-4 pt-6 transition-all delay-300 duration-1000 sm:flex-row lg:justify-start">
+          <div className="flex flex-col justify-center gap-4 pt-6 sm:flex-row lg:justify-start">
             <Link
               href="/auth"
               className={`group transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25 md:px-12 ${buttonVariants({ size: "lg" })}`}
             >
-              Learn Today's Word
+              Start Learning for Free
               <HugeiconsIcon
                 icon={ArrowRightIcon}
                 className="ml-2 transition-transform group-hover:translate-x-1"
@@ -59,8 +59,8 @@ export const Hero = () => {
           </div>
         </div>
 
-        {/* Right Side (Image) */}
-        <div className="relative mx-auto w-full max-w-[290px] transition-all delay-500 duration-1000">
+        {/* Right Side */}
+        <div className="relative mx-auto w-full max-w-[290px]">
           <div className="rotate-0 rounded-2xl border border-neutral-200/50 bg-white/40 p-2 shadow-2xl backdrop-blur-md transition-transform hover:rotate-0 sm:p-4 lg:-rotate-2 dark:border-neutral-800/50 dark:bg-neutral-950/40">
             <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
               <Image

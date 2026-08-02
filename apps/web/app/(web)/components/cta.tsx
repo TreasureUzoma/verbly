@@ -8,7 +8,6 @@ export const CTA = () => {
     <section className="px-6 py-16">
       <div className="mx-auto max-w-7xl">
         <div className="relative overflow-hidden rounded-3xl bg-neutral-900 px-8 py-16 text-center sm:px-16 dark:bg-neutral-100">
-          {/* Subtle inner glow */}
           <div className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-white/10 ring-inset dark:ring-black/10" />
 
           <p className="text-sm font-semibold tracking-widest text-neutral-400 uppercase dark:text-neutral-500">
