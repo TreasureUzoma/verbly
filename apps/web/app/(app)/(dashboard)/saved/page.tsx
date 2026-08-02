@@ -12,10 +12,6 @@ interface SavedWord {
   examples: string[]
 }
 
-// Enable dynamic rendering with caching
-export const dynamic = "force-dynamic"
-export const revalidate = 0
-
 export default async function SavedPage() {
   const [savedWords, learnedWords] = await Promise.all([
     api

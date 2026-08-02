@@ -56,48 +56,9 @@ const getApiRequest = async (
     },
   })
 
-  const incomingAccess = response.headers.get("x-access-token")
-  const incomingRefresh = response.headers.get("x-refresh-token")
-
-  // Update access token if present in response
-  if (incomingAccess !== null) {
-    if (incomingAccess === "") {
-      // Empty token means logout - delete the cookie
-      cookieStore.delete("verblyAccessToken")
-    } else {
-      // Set the new access token with proper expiration
-      const isProduction = process.env.NODE_ENV === "production"
-      cookieStore.set("verblyAccessToken", incomingAccess, {
-        httpOnly: true,
-        secure: isProduction,
-        path: "/",
-        sameSite: "lax",
-        maxAge: ACCESS_TOKEN_MAX_AGE,
-        // Ensure cookie works in PWA/standalone mode
-        ...(isProduction && { domain: undefined }),
-      })
-    }
-  }
-
-  // Update refresh token if present in response
-  if (incomingRefresh !== null) {
-    if (incomingRefresh === "") {
-      // Empty token means logout - delete the cookie
-      cookieStore.delete("verblyRefreshToken")
-    } else {
-      // Set the new refresh token with proper expiration
-      const isProduction = process.env.NODE_ENV === "production"
-      cookieStore.set("verblyRefreshToken", incomingRefresh, {
-        httpOnly: true,
-        secure: isProduction,
-        path: "/",
-        sameSite: "lax",
-        maxAge: REFRESH_TOKEN_MAX_AGE,
-        // Ensure cookie works in PWA/standalone mode
-        ...(isProduction && { domain: undefined }),
-      })
-    }
-  }
+  // NOTE: We don't set cookies here anymore because Next.js 15+ doesn't allow
+  // cookie modification during rendering. Token refresh is handled by proxy.ts middleware.
+  // The API still returns refreshed tokens in headers, but they're only used by middleware.
 
   return response
 }
