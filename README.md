@@ -1,6 +1,6 @@
 # Verbly: One Word A Day, Infinite Vocabulary
 
-![Verbly App Interface](public/assets/screenshots/home.png)
+![Verbly App Interface](https://verbly.idolo.dev/assets/screenshots/home.png)
 
 Verbly is a modern web application designed to help users expand their vocabulary one word at a time. It provides a daily curated word with detailed explanations, pronunciation, and examples, along with an interactive AI language coach for personalized learning and practice. Track your progress, save words for later, and receive daily reminders to build a consistent learning habit.
 
