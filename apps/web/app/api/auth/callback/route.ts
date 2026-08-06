@@ -18,8 +18,11 @@ export async function GET(req: NextRequest) {
 
   try {
     // Use the raw fetch to get response with headers
-    const apiBase = process.env.API_BASE || "http://localhost:5000"
-    const response = await fetch(`${apiBase}/api/v1/auth/google/callback`, {
+    const apiBase = process.env.API_BASE || "http://localhost:5000/api/v1"
+    const fullUrl = `${apiBase}/auth/google/callback`
+    console.log("Callback route calling API:", fullUrl)
+
+    const response = await fetch(fullUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -27,6 +30,8 @@ export async function GET(req: NextRequest) {
       body: JSON.stringify({ code }),
       cache: "no-store",
     })
+
+    console.log("API response status:", response.status)
 
     if (!response.ok) {
       const errorBody = await response.json().catch(() => ({}))

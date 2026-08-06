@@ -49,7 +49,7 @@ const getApiRequest = async (
       ...headers,
     },
     body: json ? JSON.stringify(json) : rest.body,
-    cache: rest.cache ?? "no-store",
+    cache: rest.cache,
     next: {
       tags: tags ?? rest.next?.tags,
       revalidate: revalidate ?? rest.next?.revalidate,
