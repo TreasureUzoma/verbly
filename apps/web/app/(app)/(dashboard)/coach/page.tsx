@@ -1,10 +1,6 @@
 import { CoachPageClient } from "./components/coach-client"
 import { api } from "@/lib/api/api"
 
-// Enable dynamic rendering with caching
-export const dynamic = "force-dynamic"
-export const revalidate = 0
-
 export default async function CoachPage() {
   const history = await api
     .get<{

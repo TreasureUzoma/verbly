@@ -22,25 +22,37 @@ authRoute.get("/google/callback", (c) => {
   }
 
   const callbackUrl = state
-    ? `${env.WEB_URL}/auth/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`
-    : `${env.WEB_URL}/auth/callback?code=${encodeURIComponent(code)}`
+    ? `${env.WEB_URL}/api/auth/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`
+    : `${env.WEB_URL}/api/auth/callback?code=${encodeURIComponent(code)}`
 
   return c.redirect(callbackUrl, 302)
 })
 
 authRoute.post("/google/callback", async (c) => {
+  console.log("=== Google callback POST received ===")
+
   const body = await c.req.json()
   const code = body.code
 
+  console.log("Received code:", code ? "present" : "missing")
+
   if (!code) {
+    console.log("No code provided, returning 400")
     return c.json({ success: false, error: "missing_code" }, 400)
   }
 
+  console.log("Calling createOauthUser...")
   const serviceData = await createOauthUser(code)
+  console.log("createOauthUser result:", {
+    success: serviceData.success,
+    hasData: !!serviceData.data,
+    message: serviceData.message,
+  })
 
   if (serviceData.success && serviceData.data?.id) {
     const { id, email, name } = serviceData.data
 
+    console.log("Generating tokens for user:", id)
     const { accessToken, refreshToken } = await generateTokens(
       id,
       email,
@@ -49,9 +61,11 @@ authRoute.post("/google/callback", async (c) => {
     )
     c.header("x-access-token", accessToken)
     c.header("x-refresh-token", refreshToken)
+    console.log("Tokens generated and set in headers")
     return c.json({ success: true })
   }
 
+  console.log("Auth failed, returning 400")
   return c.json({ success: false, error: "auth_failed" }, 400)
 })
 
