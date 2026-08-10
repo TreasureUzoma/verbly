@@ -9,6 +9,19 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>
 }
 
+// Lets other install/permission prompts (e.g. push notifications) know
+// whether this prompt is currently on screen, so they don't stack on
+// top of each other in the same spot.
+export const PWA_PROMPT_VISIBILITY_EVENT = "pwa-prompt:visibility"
+
+function notifyVisibility(open: boolean) {
+  window.dispatchEvent(
+    new CustomEvent(PWA_PROMPT_VISIBILITY_EVENT, { detail: { open } })
+  )
+}
+
+const DISMISS_SNOOZE_DAYS = 30
+
 export function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null)
@@ -30,14 +43,14 @@ export function PWAInstallPrompt() {
     const dismissed = localStorage.getItem("pwa-install-dismissed")
     const dismissedTime = localStorage.getItem("pwa-install-dismissed-time")
 
-    // Show again after 7 days
+    // Show again after the snooze window
     if (dismissed && dismissedTime) {
       const daysSinceDismissed =
         (Date.now() - parseInt(dismissedTime)) / (1000 * 60 * 60 * 24)
-      if (daysSinceDismissed < 7) {
+      if (daysSinceDismissed < DISMISS_SNOOZE_DAYS) {
         return
       } else {
-        // Clear old dismissal after 7 days
+        // Clear old dismissal after the snooze window
         localStorage.removeItem("pwa-install-dismissed")
         localStorage.removeItem("pwa-install-dismissed-time")
       }
@@ -50,13 +63,20 @@ export function PWAInstallPrompt() {
 
     if (isIOSDevice) {
       // For iOS, show prompt after delay
-      setTimeout(() => setShowPrompt(true), 3000)
+      const timer = setTimeout(() => {
+        setShowPrompt(true)
+        notifyVisibility(true)
+      }, 3000)
+      return () => clearTimeout(timer)
     } else {
       // For other browsers, listen for beforeinstallprompt
       const handler = (e: Event) => {
         e.preventDefault()
         setDeferredPrompt(e as BeforeInstallPromptEvent)
-        setTimeout(() => setShowPrompt(true), 2000)
+        setTimeout(() => {
+          setShowPrompt(true)
+          notifyVisibility(true)
+        }, 2000)
       }
 
       window.addEventListener("beforeinstallprompt", handler)
@@ -79,10 +99,12 @@ export function PWAInstallPrompt() {
 
     setDeferredPrompt(null)
     setShowPrompt(false)
+    notifyVisibility(false)
   }
 
   const handleDismiss = () => {
     setShowPrompt(false)
+    notifyVisibility(false)
     localStorage.setItem("pwa-install-dismissed", "true")
     localStorage.setItem("pwa-install-dismissed-time", Date.now().toString())
   }

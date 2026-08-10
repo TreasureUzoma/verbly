@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { X, BellRinging, Gear } from "@phosphor-icons/react"
 import { pushManager } from "@/lib/notifications/push-manager"
@@ -9,14 +9,53 @@ import {
   subscribeNotificationAction,
 } from "@/app/(app)/(dashboard)/profile/actions"
 import { toast } from "sonner"
+import { PWA_PROMPT_VISIBILITY_EVENT } from "@/components/pwa-install-prompt"
+
+const DISMISS_SNOOZE_DAYS = 30
+
+// How long we're willing to wait for the PWA install prompt to resolve
+// before showing this one anyway, so we never get stuck if it never fires.
+const MAX_WAIT_FOR_PWA_PROMPT_MS = 20000
+const POLL_INTERVAL_MS = 1500
 
 export function PushNotificationPrompt() {
   const [showPrompt, setShowPrompt] = useState(false)
   const [isIOS, setIsIOS] = useState(false)
   const [isIOSPWA, setIsIOSPWA] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const pwaPromptOpenRef = useRef(false)
 
   useEffect(() => {
+    const handleVisibility = (e: Event) => {
+      pwaPromptOpenRef.current = (e as CustomEvent<{ open: boolean }>).detail
+        .open
+    }
+    window.addEventListener(PWA_PROMPT_VISIBILITY_EVENT, handleVisibility)
+    return () =>
+      window.removeEventListener(PWA_PROMPT_VISIBILITY_EVENT, handleVisibility)
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    // Waits for the PWA install prompt to be dismissed/resolved (so the two
+    // never render on top of each other), up to a max fallback wait.
+    const showWhenClear = () => {
+      const start = Date.now()
+      const attempt = () => {
+        if (cancelled) return
+        if (
+          !pwaPromptOpenRef.current ||
+          Date.now() - start >= MAX_WAIT_FOR_PWA_PROMPT_MS
+        ) {
+          setShowPrompt(true)
+          return
+        }
+        setTimeout(attempt, POLL_INTERVAL_MS)
+      }
+      attempt()
+    }
+
     const checkAndShow = async () => {
       // Check if user has dismissed the prompt before
       const dismissed = localStorage.getItem("push-notification-dismissed")
@@ -24,11 +63,11 @@ export function PushNotificationPrompt() {
         "push-notification-dismissed-time"
       )
 
-      // Show again after 7 days
+      // Show again after the snooze window
       if (dismissed && dismissedTime) {
         const daysSinceDismissed =
           (Date.now() - parseInt(dismissedTime)) / (1000 * 60 * 60 * 24)
-        if (daysSinceDismissed < 7) {
+        if (daysSinceDismissed < DISMISS_SNOOZE_DAYS) {
           return
         } else {
           localStorage.removeItem("push-notification-dismissed")
@@ -52,7 +91,7 @@ export function PushNotificationPrompt() {
       if (!("Notification" in window)) {
         // If iOS and not PWA, we can still show a message explaining they need to install first
         if (isIOSDevice && !isStandalone) {
-          setTimeout(() => setShowPrompt(true), 5000)
+          setTimeout(showWhenClear, 5000)
           return
         }
         return
@@ -69,11 +108,15 @@ export function PushNotificationPrompt() {
         return
       }
 
-      // Show after a delay (after PWA install prompt has had its turn)
-      setTimeout(() => setShowPrompt(true), 6000)
+      // Show after a delay, once the PWA install prompt is out of the way
+      setTimeout(showWhenClear, 6000)
     }
 
     checkAndShow()
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const handleDismiss = () => {
