@@ -27,12 +27,14 @@ export class WordsService {
   }
 
   static async createTodaysWord(date: string) {
-    // Fetch the last 30 days of words to avoid duplicates
+    // Fetch every previously used word to avoid duplicates/repeats. The
+    // model gravitates hard toward a small cluster of "impressive vocab
+    // listicle" favorites (eg. cogent, sagacious) so a short lookback
+    // window lets those resurface every few weeks.
     const recentWords = await db
       .select({ word: dailyWords.word })
       .from(dailyWords)
       .orderBy(desc(dailyWords.date))
-      .limit(30)
 
     const previousWords = recentWords.map((w) => w.word)
     const generated = await generateDailyWord(date, previousWords)
