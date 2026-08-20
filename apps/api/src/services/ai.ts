@@ -5,7 +5,9 @@ import { groq } from "@ai-sdk/groq"
 const DailyWordSchema = z.object({
   word: z.string().min(1),
   definition: z.string().min(1),
-  pronunciation: z.string().regex(/^\/.+\/$/, "must be IPA wrapped in forward slashes, e.g. /ˈwɜːrd/"),
+  pronunciation: z
+    .string()
+    .regex(/^\/.+\/$/, "must be IPA wrapped in forward slashes, e.g. /ˈwɜːrd/"),
   examples: z.array(z.string()).min(3),
 })
 
@@ -44,9 +46,14 @@ function sharesRoot(a: string, b: string): boolean {
   return sharedPrefix >= 6 || sharedPrefix / minLen >= 0.75
 }
 
-function findConflict(word: string, previousWords: string[]): string | undefined {
+function findConflict(
+  word: string,
+  previousWords: string[]
+): string | undefined {
   const normalized = word.toLowerCase().trim()
-  return previousWords.find((prev) => sharesRoot(normalized, prev.toLowerCase().trim()))
+  return previousWords.find((prev) =>
+    sharesRoot(normalized, prev.toLowerCase().trim())
+  )
 }
 
 export async function generateDailyWord(
@@ -58,7 +65,8 @@ export async function generateDailyWord(
 
   while (attempt < maxAttempts) {
     attempt++
-    const context = WORD_CONTEXTS[Math.floor(Math.random() * WORD_CONTEXTS.length)]
+    const context =
+      WORD_CONTEXTS[Math.floor(Math.random() * WORD_CONTEXTS.length)]
 
     const previousWordsText =
       previousWords.length > 0
@@ -95,7 +103,9 @@ Rules:
         `Attempt ${attempt}: Generated "${result.object.word}" too similar to previously used "${conflict}", retrying...`
       )
     } catch (error) {
-      console.log(`Attempt ${attempt}: Generation failed (${error}), retrying...`)
+      console.log(
+        `Attempt ${attempt}: Generation failed (${error}), retrying...`
+      )
     }
   }
 
@@ -107,7 +117,7 @@ Rules:
 export async function generateChatTitle(firstMessage: string): Promise<string> {
   try {
     const result = await generateText({
-      model: groq("llama-3.1-8b-instant"),
+      model: groq("openai/gpt-oss-20b"),
       prompt: `Generate a short, concise title (max 50 characters) for a conversation that starts with: "${firstMessage}"\n\nOnly return the title, nothing else.`,
     })
 
