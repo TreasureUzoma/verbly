@@ -22,7 +22,7 @@ self.addEventListener("push", (event) => {
     const data = event.data.json()
     const options = {
       body: data.body,
-      icon: data.icon || "/icon-192.png",
+      icon: data.icon || "/assets/icon-192.png",
       badge: data.badge || "/badge-72.png",
       data: data.data || {},
       vibrate: [200, 100, 200],

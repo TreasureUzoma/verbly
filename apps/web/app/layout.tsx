@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 
   icons: {
     icon: "/favicon.ico",
-    apple: "/favicon.ico",
+    apple: "/assets/apple-touch-icon.png",
   },
   openGraph: {
     title: meta.name,
