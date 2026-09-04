@@ -12,9 +12,8 @@ import { LearnedWord } from "@/types/word"
 import { SessionData } from "@/types/auth"
 
 export default async function ProfilePage() {
-  const user = await api.get<SessionData>("/session", { cache: "no-store" })
-
-  const [profile, learnedWordsResponse] = await Promise.all([
+  const [user, profile, learnedWordsResponse] = await Promise.all([
+    api.get<SessionData>("/session", { cache: "no-store" }),
     api
       .get<ProfileData>("/profile", {
         tags: ["profile"],

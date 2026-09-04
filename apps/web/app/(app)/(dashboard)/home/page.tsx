@@ -12,10 +12,9 @@ import { LearnedWord, SavedWord, Word } from "@/types/word"
 import { SessionData } from "@/types/auth"
 
 export default async function HomePage() {
-  const user = await api.get<SessionData>("/session", { cache: "no-store" })
-
-  const [todayWord, savedWordsResponse, learnedWordsResponse, profile] =
+  const [user, todayWord, savedWordsResponse, learnedWordsResponse, profile] =
     await Promise.all([
+      api.get<SessionData>("/session", { cache: "no-store" }),
       api
         .get<Word | null>("/words/today", {
           tags: ["today-word"],

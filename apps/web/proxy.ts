@@ -4,6 +4,31 @@ import { NextResponse, NextRequest } from "next/server"
 const ACCESS_TOKEN_MAX_AGE = 15 * 60
 // 7 days in seconds for refresh token
 const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60
+// Refresh a bit before actual expiry so we don't race a request that's
+// about to be rejected by the API.
+const REFRESH_SAFETY_WINDOW_SECONDS = 60
+
+// Reads the `exp` claim out of a JWT without verifying its signature. This
+// is only used to decide whether it's worth paying for a network round trip
+// to refresh the token -- the API still fully verifies the signature on
+// every request, so an unverified read here isn't a security boundary.
+function getJwtExpiry(token: string): number | null {
+  try {
+    const payload = token.split(".")[1]
+    if (!payload) return null
+
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/")
+    const padded = base64.padEnd(
+      base64.length + ((4 - (base64.length % 4)) % 4),
+      "="
+    )
+    const decoded = JSON.parse(atob(padded)) as { exp?: number }
+
+    return typeof decoded.exp === "number" ? decoded.exp : null
+  } catch {
+    return null
+  }
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
@@ -18,6 +43,18 @@ export async function proxy(request: NextRequest) {
     loginUrl.searchParams.set("next", currentPath)
 
     return NextResponse.redirect(loginUrl)
+  }
+
+  // If the access token is still comfortably valid, skip the network round
+  // trip entirely. Without this, every single navigation to a protected
+  // route paid for a blocking fetch to the API's /session endpoint before
+  // the browser got its first byte of response -- on a serverless backend
+  // that can be cold, that's the main reason the app has felt slow to open.
+  if (accessToken) {
+    const exp = getJwtExpiry(accessToken)
+    if (exp && exp - REFRESH_SAFETY_WINDOW_SECONDS > Date.now() / 1000) {
+      return NextResponse.next()
+    }
   }
 
   // Try to refresh tokens by calling the session endpoint
