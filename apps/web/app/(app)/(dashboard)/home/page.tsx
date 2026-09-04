@@ -6,6 +6,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr"
 import { WordActions } from "./components/word-actions"
 import { Header } from "./components/header"
+import { WordAudioButton } from "@/components/word-audio-button"
 import { ProfileData } from "@/types/profile"
 import { LearnedWord, SavedWord, Word } from "@/types/word"
 import { SessionData } from "@/types/auth"
@@ -121,9 +122,12 @@ export default async function HomePage() {
             </span>
             {todayWord ? (
               <>
-                <h2 className="mt-1 text-3xl font-black tracking-tight">
-                  {todayWord.word}
-                </h2>
+                <div className="mt-1 flex items-center gap-2">
+                  <h2 className="text-3xl font-black tracking-tight">
+                    {todayWord.word}
+                  </h2>
+                  <WordAudioButton wordId={todayWord.id} />
+                </div>
                 <p className="mt-0.5 font-mono text-sm italic opacity-70">
                   {todayWord.pronunciation}
                 </p>

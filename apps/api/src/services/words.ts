@@ -68,6 +68,17 @@ export class WordsService {
     }
   }
 
+  // Get a single daily word by id (works for today's, saved, or learned words)
+  static async getWordById(wordId: number) {
+    const word = await db
+      .select()
+      .from(dailyWords)
+      .where(eq(dailyWords.id, wordId))
+      .limit(1)
+
+    return word[0]
+  }
+
   // Get all daily words (admin function)
   static async getAllWords() {
     return await db.select().from(dailyWords).orderBy(dailyWords.date)

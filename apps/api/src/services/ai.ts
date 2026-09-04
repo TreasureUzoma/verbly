@@ -1,6 +1,19 @@
 import { z } from "zod"
-import { generateObject, generateText } from "ai"
+import { generateObject, generateText, generateSpeech } from "ai"
 import { groq } from "@ai-sdk/groq"
+import { createOpenAI } from "@ai-sdk/openai"
+import { env } from "../env.js"
+
+// Groq doesn't ship a dedicated speech provider in the AI SDK, but its API is
+// OpenAI-compatible, so we point the OpenAI provider at Groq's base URL to
+// reach its (Canopy Labs Orpheus) text-to-speech model.
+const groqSpeech = createOpenAI({
+  apiKey: env.GROQ_API_KEY,
+  baseURL: "https://api.groq.com/openai/v1",
+})
+
+const WORD_AUDIO_MODEL = "canopylabs/orpheus-v1-english"
+const WORD_AUDIO_VOICE = "hannah"
 
 const DailyWordSchema = z.object({
   word: z.string().min(1),
@@ -112,6 +125,29 @@ Rules:
   throw new Error(
     `Failed to generate a unique daily word for ${date} after ${maxAttempts} attempts`
   )
+}
+
+export interface GeneratedWordAudio {
+  audio: Uint8Array<ArrayBuffer>
+  mediaType: string
+}
+
+export async function generateWordAudio(
+  text: string
+): Promise<GeneratedWordAudio> {
+  const result = await generateSpeech({
+    model: groqSpeech.speech(WORD_AUDIO_MODEL),
+    text,
+    voice: WORD_AUDIO_VOICE,
+    outputFormat: "wav",
+  })
+
+  return {
+    // Re-wrap into a plain ArrayBuffer-backed Uint8Array — the SDK's is
+    // typed as ArrayBufferLike, which Hono's c.body() doesn't accept.
+    audio: new Uint8Array(result.audio.uint8Array),
+    mediaType: result.audio.mediaType,
+  }
 }
 
 export async function generateChatTitle(firstMessage: string): Promise<string> {

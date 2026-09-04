@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { Button } from "@workspace/ui/components/button"
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr"
 import { learnWordAction } from "../actions"
+import { WordAudioButton } from "@/components/word-audio-button"
 
 interface SavedWordItemProps {
   word: {
@@ -37,7 +38,10 @@ export function SavedWordItem({ word, isAlreadyLearned }: SavedWordItemProps) {
   return (
     <div className="space-y-3 rounded-md border p-4">
       <div>
-        <h2 className="text-xl font-bold tracking-tight">{word.word}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-xl font-bold tracking-tight">{word.word}</h2>
+          <WordAudioButton wordId={word.wordId} />
+        </div>
         <p className="font-mono text-xs italic opacity-70">
           {word.pronunciation}
         </p>

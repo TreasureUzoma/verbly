@@ -2,11 +2,60 @@ import { Hono } from "hono"
 import { WordsService } from "../../services/words.js"
 import { StreaksService } from "../../services/streaks.js"
 import { UserService } from "../../services/user.js"
+import { generateWordAudio } from "../../services/ai.js"
 import type { AuthType, AppBindings } from "../../types.js"
 import { zValidator } from "@hono/zod-validator"
 import { z } from "zod"
 
 const wordsRoute = new Hono<AppBindings>()
+
+// Text-to-speech for a word's pronunciation
+wordsRoute.get("/audio/:wordId", async (c) => {
+  try {
+    const wordId = Number(c.req.param("wordId"))
+
+    if (!Number.isInteger(wordId)) {
+      return c.json(
+        {
+          success: false,
+          message: "Invalid word id",
+          data: null,
+        },
+        400
+      )
+    }
+
+    const word = await WordsService.getWordById(wordId)
+
+    if (!word) {
+      return c.json(
+        {
+          success: false,
+          message: "Word not found",
+          data: null,
+        },
+        404
+      )
+    }
+
+    const { audio, mediaType } = await generateWordAudio(word.word)
+
+    return c.body(audio, 200, {
+      "Content-Type": mediaType,
+      "Cache-Control": "public, max-age=86400, immutable",
+    })
+  } catch (error) {
+    console.error("Error generating word audio:", error)
+    return c.json(
+      {
+        success: false,
+        message: "Failed to generate word audio",
+        data: null,
+      },
+      500
+    )
+  }
+})
 
 // Get today's word
 wordsRoute.get("/today", async (c) => {
